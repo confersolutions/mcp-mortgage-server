@@ -1,0 +1,15 @@
+name: GBrain Sync
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+jobs:
+  gbrain:
+    uses: confersolutions/.github/.github/workflows/confer-gbrain-sync.yml@main
+    with:
+      source: confer-code
+      client: "Confer"
+      project: "Confer Mortgage LOS"
+      repo_type: utility-mcp
+    secrets: inherit
