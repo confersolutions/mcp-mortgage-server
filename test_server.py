@@ -1,11 +1,17 @@
 #!/usr/bin/env python3
 """
 Quick test script to verify MCP server works correctly.
-Tests the tools by calling them directly (not via MCP protocol).
+Calls the tools directly, then reads the resources and the prompt over the MCP protocol.
 """
 
 import asyncio
 import json
+import sys
+from pathlib import Path
+
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
 from server import (
     tool_hello,
     tool_parse_loan_estimate,
@@ -113,6 +119,30 @@ async def test_data_models():
         print("✓ Correctly rejected interest rate > 100%")
 
 
+async def test_protocol():
+    """Start server.py over stdio and read every resource and prompt it lists"""
+    print("\n=== Testing resources and prompts over MCP ===")
+
+    server = StdioServerParameters(
+        command=sys.executable, args=[str(Path(__file__).with_name("server.py"))]
+    )
+    async with stdio_client(server) as (read, write):
+        async with ClientSession(read, write) as session:
+            await session.initialize()
+
+            resources = (await session.list_resources()).resources
+            assert resources
+            for resource in resources:
+                result = await session.read_resource(resource.uri)
+                json.loads(result.contents[0].text)
+                print(f"✓ Read resource: {resource.uri}")
+
+            # The prompt's only argument is optional, so it must work without arguments
+            prompt = await session.get_prompt("analyze_loan_estimate")
+            assert prompt.messages
+            print("✓ Got prompt without arguments: analyze_loan_estimate")
+
+
 async def main():
     """Run all tests"""
     print("=" * 60)
@@ -124,6 +154,7 @@ async def main():
         await test_validation()
         await test_data_models()
         await test_parse_le()
+        await test_protocol()
 
         print("\n" + "=" * 60)
         print("✓ All tests passed!")
