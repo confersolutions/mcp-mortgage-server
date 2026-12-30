@@ -2,7 +2,7 @@
 # Updated for Model Context Protocol compliance
 
 # MCP SDK - Core dependency
-mcp>=1.0.0
+mcp>=1.0.0,<2                # server.py uses the 1.x decorator API
 
 # Core dependencies
 pydantic>=2.0.0              # Type validation

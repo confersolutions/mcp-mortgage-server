@@ -532,6 +532,7 @@ async def main():
     @server.read_resource()
     async def read_resource(uri: str) -> str:
         """Read resource content"""
+        uri = str(uri)  # the SDK passes a pydantic AnyUrl, which never equals a str
         if uri == "mortgage://schemas/mismo-le":
             return json.dumps(
                 {
@@ -585,8 +586,9 @@ async def main():
         ]
 
     @server.get_prompt()
-    async def get_prompt(name: str, arguments: dict) -> GetPromptResult:
+    async def get_prompt(name: str, arguments: Optional[dict]) -> GetPromptResult:
         """Get prompt content"""
+        arguments = arguments or {}  # clients may leave out optional arguments
         if name == "analyze_loan_estimate":
             analysis_type = arguments.get("analysis_type", "comprehensive")
 
